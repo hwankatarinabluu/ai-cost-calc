@@ -1,0 +1,2381 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 AI 訂閱 vs. LLM API 成本比較計算機 | CalcBench</title>
+  <meta name="description" content="比較每月 $20–$200 的 AI 固定月費（ChatGPT Plus、Claude Pro、Gemini AI Pro）與 LLM API 按量計費，支援 Prompt 快取折扣、可編輯百萬 Token 費率與每日損益平衡點。" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://hwankatarinabluu.github.io/ai-cost-calc/zh-tw/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="CalcBench" />
+  <meta property="og:title" content="2026 AI 訂閱 vs. LLM API 成本比較計算機 | CalcBench" />
+  <meta property="og:description" content="每月付 $20–$200 訂閱，還是直接用 LLM API 按 Token 付費更省？立即試算 GPT-4o、Claude Sonnet、Gemini Pro 與 Mini/Flash。" />
+  <meta property="og:url" content="https://hwankatarinabluu.github.io/ai-cost-calc/zh-tw/" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="2026 AI 訂閱 vs. LLM API 成本比較計算機 | CalcBench" />
+  <meta name="twitter:description" content="每月付 $20–$200 訂閱，還是直接用 LLM API 按 Token 付費更省？立即試算 GPT-4o、Claude Sonnet、Gemini Pro 與 Mini/Flash。" />
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "2026 AI 訂閱 vs. LLM API 成本比較計算機",
+  "url": "https://hwankatarinabluu.github.io/ai-cost-calc/zh-tw/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": "zh-Hant",
+  "description": "免費瀏覽器本機工具，比較固定月費 AI 訂閱與 LLM API 按量計費成本，支援自訂每百萬 Token 價格與 Prompt 快取折扣。",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "CalcBench",
+    "url": "https://hwankatarinabluu.github.io/calcbench/"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "什麼情況下使用 LLM API 會比每月 $20 的 AI 訂閱更省錢？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "若是輕度到中度使用（例如每天 10 到 30 次簡短提問），API 按量計費每月往往只需 $2 到 $10，明顯低於 $20 固定訂閱。但若是高頻寫程式或長上下文 Agent 工作流程，很快就會超過損益平衡點，改用月費方案或 Mini/Flash 輕量模型反而更省。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Prompt 快取如何降低每月的 LLM API 費用？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Prompt 快取會針對重複輸入的上下文（如系統提示、程式碼檔案或多輪對話紀錄）提供 50% 至 90% 的折扣（依各家供應商而異）。當 60% 至 80% 的輸入 Token 命中快取時，有效輸入成本會大幅下降，輸出費率則維持不變。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "計算機內的 Token 費率是固定的還是可以自行修改？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "每一項輸入與輸出的每百萬 Token 價格、快取折扣比例與月費訂閱金額都可直接在頁面上即時編輯。內建模型預設值僅供快速起手，官方調價或使用自訂模型時隨時可覆寫。"
+      }
+    }
+  ],
+  "inLanguage": "zh-Hant"
+}
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-dark: #047857;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --indigo: #4f46e5;
+      --indigo-soft: #eef2ff;
+      --indigo-border: #c7d2fe;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 28px -12px rgba(15, 23, 42, 0.14);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      overflow-x: clip;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 0 24px;
+      }
+    }
+
+    /* Cross-Navigation Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 58px;
+      padding: 8px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #0f172a 0%, #2563eb 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      padding: 6px 10px;
+      border-radius: 999px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-link:hover {
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+
+    .nav-link.active {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    /* Hero */
+    .page-header {
+      padding: 28px 0 20px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .pill-privacy {
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .pill-year {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .page-header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.55rem, 3.4vw, 2.35rem);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+
+    .page-subtitle {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 0.98rem;
+      max-width: 68ch;
+    }
+
+    /* Presets Bar */
+    .presets-wrap {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 720px) {
+      .presets-wrap {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .preset-btn {
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--border-strong);
+      background: #fcfdff;
+    }
+
+    .preset-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .preset-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .preset-meta {
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+      padding-bottom: 36px;
+    }
+
+    @media (min-width: 960px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        gap: 24px;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+
+    @media (min-width: 640px) {
+      .panel {
+        padding: 24px;
+      }
+    }
+
+    .results-sticky {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    @media (min-width: 960px) {
+      .results-sticky {
+        position: sticky;
+        top: 74px;
+      }
+    }
+
+    .panel-title {
+      margin: 0 0 4px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .panel-desc {
+      margin: 0 0 18px;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .form-section {
+      padding-top: 16px;
+      margin-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .form-section:first-of-type {
+      padding-top: 0;
+      margin-top: 0;
+      border-top: 0;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+
+    /* Tier Chips & Model Buttons */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .chip-btn {
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .chip-btn:hover {
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+
+    .chip-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    .model-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .model-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .model-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    .model-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .model-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .model-rate {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Inputs & Sliders */
+    .field-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 480px) {
+      .field-grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .field-hint {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .num-input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .input-prefix,
+    .input-suffix {
+      position: absolute;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .input-prefix {
+      left: 11px;
+    }
+
+    .input-suffix {
+      right: 11px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="number"].has-prefix {
+      padding-left: 24px;
+    }
+
+    input[type="number"].has-suffix {
+      padding-right: 48px;
+    }
+
+    .compact-num {
+      width: 108px !important;
+      flex-shrink: 0;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .rate-note {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      background: var(--surface-muted);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+
+    /* Winner Banner */
+    .winner-banner {
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      border: 1.5px solid var(--emerald-border);
+      background: var(--emerald-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .winner-banner.sub-wins {
+      border-color: var(--indigo-border);
+      background: var(--indigo-soft);
+    }
+
+    .winner-banner.tie-wins {
+      border-color: var(--amber-border);
+      background: var(--amber-soft);
+    }
+
+    .winner-kicker {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--emerald-dark);
+    }
+
+    .winner-banner.sub-wins .winner-kicker {
+      color: var(--indigo);
+    }
+
+    .winner-banner.tie-wins .winner-kicker {
+      color: var(--amber);
+    }
+
+    .winner-headline {
+      margin: 0;
+      font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .winner-sub {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: clamp(1.15rem, 2.5vw, 1.45rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .kpi-sub {
+      font-size: 0.77rem;
+      color: var(--ink-secondary);
+      margin-top: 3px;
+    }
+
+    /* Visual Cost Bars */
+    .bars-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .bar-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .bar-track {
+      height: 12px;
+      width: 100%;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .bar-sub {
+      background: linear-gradient(90deg, #4f46e5, #6366f1);
+    }
+
+    .bar-api {
+      background: linear-gradient(90deg, #059669, #10b981);
+    }
+
+    .bar-nocache {
+      background: #94a3b8;
+    }
+
+    /* Share Action */
+    .share-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-share {
+      flex: 1 1 220px;
+      min-height: 46px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 0;
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-share:hover {
+      background: #1e293b;
+      transform: translateY(-1px);
+    }
+
+    .btn-reset {
+      min-height: 46px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+
+    /* Breakdown Table */
+    .breakdown-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .breakdown-list li {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.85rem;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .breakdown-list li:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .savings-pill {
+      color: var(--emerald-dark);
+      font-weight: 700;
+    }
+
+    /* Cross-Model Table */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 480px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      font-weight: 800;
+    }
+
+    td.right, th.right {
+      text-align: right;
+    }
+
+    tr.selected-row {
+      background: var(--accent-soft);
+    }
+
+    .verdict-chip {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .verdict-api {
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+    }
+
+    .verdict-sub {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+    }
+
+    /* Affiliate Stack Section */
+    .section-block {
+      margin-bottom: 32px;
+    }
+
+    .section-heading {
+      margin: 0 0 6px;
+      font-size: clamp(1.2rem, 2.2vw, 1.45rem);
+      letter-spacing: -0.02em;
+    }
+
+    .section-sub {
+      margin: 0 0 16px;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+    }
+
+    .disclosure-box {
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+    }
+
+    .stack-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .stack-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 960px) {
+      .stack-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .stack-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s ease, transform 0.14s ease;
+    }
+
+    .stack-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .stack-cat {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-dark);
+      margin-bottom: 4px;
+    }
+
+    .stack-card h3 {
+      margin: 0 0 5px;
+      font-size: 0.98rem;
+    }
+
+    .stack-card p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+    }
+
+    .stack-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* FAQ */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .faq-item summary {
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-item summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .faq-item[open] summary::after {
+      content: "-";
+    }
+
+    .faq-item p {
+      margin: 10px 0 0;
+      font-size: 0.89rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Cross-Links Strip */
+    .sibling-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .sibling-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .sibling-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.15s ease;
+    }
+
+    .sibling-card:hover {
+      border-color: var(--accent);
+    }
+
+    .sibling-card strong {
+      font-size: 0.95rem;
+    }
+
+    .sibling-card span {
+      font-size: 0.83rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 28px 0;
+      margin-top: 16px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .footer-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .footer-links a:hover {
+      color: var(--accent-dark);
+    }
+
+    .footer-note {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+  <meta property="og:locale" content="zh_TW">
+<!-- I18N_HREFLANG_START -->
+  <link rel="alternate" hreflang="en" href="https://hwankatarinabluu.github.io/ai-cost-calc/">
+  <link rel="alternate" hreflang="ja" href="https://hwankatarinabluu.github.io/ai-cost-calc/ja/">
+  <link rel="alternate" hreflang="es-419" href="https://hwankatarinabluu.github.io/ai-cost-calc/es-419/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://hwankatarinabluu.github.io/ai-cost-calc/zh-tw/">
+  <link rel="alternate" hreflang="x-default" href="https://hwankatarinabluu.github.io/ai-cost-calc/">
+  <!-- I18N_HREFLANG_END -->
+<!-- I18N_STYLE_START -->
+  <style data-i18n-switcher="true">
+    .cb-lang-bar{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:8px 12px;background:rgba(15,23,42,.95);border-bottom:1px solid rgba(148,163,184,.2);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:12px;line-height:1.2;position:relative;z-index:90;box-sizing:border-box;width:100%;}
+    .cb-lang-bar__label{color:#94a3b8;font-weight:600;margin-right:2px;user-select:none;}
+    .cb-lang-bar__link{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;color:#e2e8f0;text-decoration:none;border:1px solid rgba(148,163,184,.28);background:rgba(30,41,59,.65);transition:background .15s ease,border-color .15s ease,color .15s ease;white-space:nowrap;font-weight:500;}
+    .cb-lang-bar__link:hover{background:rgba(59,130,246,.22);border-color:rgba(96,165,250,.65);color:#fff;}
+    .cb-lang-bar__link[aria-current="page"]{background:#2563eb;border-color:#3b82f6;color:#fff;font-weight:700;}
+    .cb-legal-top{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:7px 14px;background:#fefce8;border-bottom:1px solid #fde68a;color:#713f12;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:12px;line-height:1.45;text-align:center;box-sizing:border-box;width:100%;}
+    .cb-legal-top__badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:#854d0e;color:#fff;font-weight:700;font-size:11px;white-space:nowrap;}
+    .cb-legal-footer{max-width:1120px;margin:20px auto 28px;padding:16px 18px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;color:#334155;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:12px;line-height:1.55;box-sizing:border-box;}
+    .cb-legal-footer__title{margin:0 0 8px;font-size:12.5px;font-weight:700;color:#0f172a;}
+    .cb-legal-footer__list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;}
+    @media (max-width:420px){.cb-lang-bar{padding:6px 8px;gap:4px;}.cb-lang-bar__link{padding:4px 7px;font-size:11.5px;}.cb-legal-top{padding:6px 10px;font-size:11.5px;}}
+  </style>
+  <!-- I18N_STYLE_END -->
+</head>
+<body>
+<!-- I18N_SWITCHER_START -->
+<nav class="cb-lang-bar" aria-label="選擇語言"><span class="cb-lang-bar__label" aria-hidden="true">&#127760;</span><a class="cb-lang-bar__link" href="https://hwankatarinabluu.github.io/ai-cost-calc/" hreflang="en" lang="en">EN</a><a class="cb-lang-bar__link" href="https://hwankatarinabluu.github.io/ai-cost-calc/ja/" hreflang="ja" lang="ja">日本語</a><a class="cb-lang-bar__link" href="https://hwankatarinabluu.github.io/ai-cost-calc/es-419/" hreflang="es-419" lang="es-419">Español</a><a class="cb-lang-bar__link" href="https://hwankatarinabluu.github.io/ai-cost-calc/zh-tw/" hreflang="zh-Hant" lang="zh-Hant" aria-current="page">繁體中文</a></nav>
+<!-- I18N_SWITCHER_END -->
+<!-- I18N_COMPLIANCE_TOP_START -->
+<div class="cb-legal-top" role="note" data-legal-lang="zh-tw"><span class="cb-legal-top__badge">【廣告／聯盟行銷揭露】</span><span>本頁包含合作推廣連結（公平交易法透明揭露）。本工具為獨立網站，與 OpenAI、Anthropic、Google、IRS 無官方合作關係。</span></div>
+<!-- I18N_COMPLIANCE_TOP_END -->
+<header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="https://hwankatarinabluu.github.io/calcbench/zh-tw/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+            <line x1="8" y1="6" x2="16" y2="6"></line>
+            <line x1="8" y1="11" x2="10" y2="11"></line>
+            <line x1="14" y1="11" x2="16" y2="11"></line>
+            <line x1="8" y1="16" x2="16" y2="16"></line>
+          </svg>
+        </span>
+        <span>CalcBench</span>
+      </a>
+      <nav class="nav-links" aria-label="CalcBench Navigation">
+        <a class="nav-link" href="https://hwankatarinabluu.github.io/calcbench/zh-tw/">首頁</a>
+        <a class="nav-link active" href="https://hwankatarinabluu.github.io/ai-cost-calc/zh-tw/" aria-current="page">AI 成本</a>
+        <a class="nav-link" href="https://hwankatarinabluu.github.io/us-tax-2026/zh-tw/">美國節稅 2026</a>
+        <a class="nav-link" href="https://hwankatarinabluu.github.io/japan-korea-trip-calc/zh-tw/">日韓旅遊預算</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header">
+      <div class="badge-row">
+        <span class="pill-badge pill-year">2026 版本</span>
+        <span class="pill-badge pill-privacy">100% 瀏覽器運算 · 費率皆可編輯</span>
+      </div>
+      <h1>2026 AI 訂閱 vs. LLM API 成本比較計算機</h1>
+      <p class="page-subtitle">
+        比較固定月費 AI 方案（$20/月 ChatGPT Plus、Claude Pro、Gemini AI Pro 或 $100–$200/月重度方案）與 LLM API 按量計費，結合 Prompt 快取折扣算出每日損益平衡點。
+      </p>
+
+      <div class="presets-wrap" role="group" aria-label="Usage Presets">
+        <button type="button" class="preset-btn" data-preset="casual">
+          <span class="preset-title">輕度寫作（每日 15 次提示）</span>
+          <span class="preset-meta">$20/月方案 · GPT-4o · 800 輸入 / 500 輸出 Token</span>
+        </button>
+        <button type="button" class="preset-btn active" data-preset="developer">
+          <span class="preset-title">日常開發者（每日 80 次提示）</span>
+          <span class="preset-meta">$20/月方案 · Claude Sonnet · 3.5k 輸入 / 900 輸出 · 50% 快取</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="power">
+          <span class="preset-title">重度開發／Agent 用戶（每日 300 次提示）</span>
+          <span class="preset-meta">$200/月高階方案 · Claude Sonnet · 8k 輸入 / 1.2k 輸出 · 75% 快取</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="AI 成本計算機">
+      <!-- Left Column: Inputs -->
+      <div class="panel">
+        <h2 class="panel-title">設定使用量與費率</h2>
+        <p class="panel-desc">自由調整月費訂閱金額、模型費率、每日提示次數與快取命中率。</p>
+
+        <div class="form-section">
+          <div class="section-label">
+            <span>1. 固定月費訂閱</span>
+          </div>
+          <div class="chip-row" role="group" aria-label="Subscription 平手r Shortcuts">
+            <button type="button" class="chip-btn active" data-sub="20">$20/月 標準版</button>
+            <button type="button" class="chip-btn" data-sub="40">$40/月（2 個方案）</button>
+            <button type="button" class="chip-btn" data-sub="100">$100/月 進階版</button>
+            <button type="button" class="chip-btn" data-sub="200">$200/月 Max / Pro</button>
+          </div>
+          <div class="field">
+            <div class="field-top">
+              <label for="subMonthly">每月訂閱費用</label>
+              <span class="field-hint">ChatGPT Plus / Claude Pro / Gemini AI Pro</span>
+            </div>
+            <div class="num-input-box">
+              <span class="input-prefix">$</span>
+              <input type="number" id="subMonthly" class="has-prefix has-suffix" min="0" max="5000" step="1" value="20" />
+              <span class="input-suffix">/ 月</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-label">
+            <span>2. LLM 模型與可編輯 API 費率</span>
+          </div>
+          <div class="model-grid" role="group" aria-label="Model Rate Presets">
+            <button type="button" class="model-btn" data-model="gpt4o">
+              <span class="model-name">GPT-4o</span>
+              <span class="model-rate">輸入 $2.50 / 輸出 $10.00</span>
+            </button>
+            <button type="button" class="model-btn active" data-model="sonnet">
+              <span class="model-name">Claude Sonnet</span>
+              <span class="model-rate">輸入 $3.00 / 輸出 $15.00</span>
+            </button>
+            <button type="button" class="model-btn" data-model="geminiPro">
+              <span class="model-name">Gemini Pro</span>
+              <span class="model-rate">輸入 $1.25 / 輸出 $10.00</span>
+            </button>
+            <button type="button" class="model-btn" data-model="miniFlash">
+              <span class="model-name">Mini / Flash 輕量級</span>
+              <span class="model-rate">輸入 $0.15 / 輸出 $0.60</span>
+            </button>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="inputRate">輸入單價（$ / 百萬 Token）</label>
+              <div class="num-input-box">
+                <span class="input-prefix">$</span>
+                <input type="number" id="inputRate" class="has-prefix" min="0" max="200" step="0.05" value="3.00" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="outputRate">輸出單價（$ / 百萬 Token）</label>
+              <div class="num-input-box">
+                <span class="input-prefix">$</span>
+                <input type="number" id="outputRate" class="has-prefix" min="0" max="500" step="0.10" value="15.00" />
+              </div>
+            </div>
+          </div>
+          <div class="rate-note">
+            上方每百萬 Token 參考價格隨時可直接修改，方便因應官方調價或自訂模型。
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-label">
+            <span>3. 每日提示量與 Token 長度</span>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="promptsPerDay">每日提示次數</label>
+              <span class="field-hint" id="monthlyPromptsHint">每月 2,400 次提示</span>
+            </div>
+            <div class="input-wrap">
+              <input type="range" id="promptsRange" min="1" max="500" step="1" value="80" aria-label="Prompts per day slider" />
+              <input type="number" id="promptsPerDay" class="compact-num" min="0" max="10000" step="1" value="80" />
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="activeDays">每月使用天數</label>
+              <span class="field-hint">工作日（約 22 天）或每天（30 天）</span>
+            </div>
+            <div class="input-wrap">
+              <input type="range" id="daysRange" min="1" max="31" step="1" value="30" aria-label="Active days per month slider" />
+              <input type="number" id="activeDays" class="compact-num" min="1" max="31" step="1" value="30" />
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="inputTokens">平均輸入 Token / 次</label>
+              <span class="field-hint">約 750 英文詞（約 600–900 中文字）≈ 1,000 Token</span>
+            </div>
+            <div class="input-wrap">
+              <input type="range" id="inputTokensRange" min="100" max="32000" step="100" value="3500" aria-label="Average input tokens slider" />
+              <input type="number" id="inputTokens" class="compact-num" min="0" max="1000000" step="100" value="3500" />
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="outputTokens">平均輸出 Token / 次</label>
+              <span class="field-hint">簡短回覆 ~300 · 程式碼 ~1,000</span>
+            </div>
+            <div class="input-wrap">
+              <input type="range" id="outputTokensRange" min="100" max="8000" step="50" value="900" aria-label="Average output tokens slider" />
+              <input type="number" id="outputTokens" class="compact-num" min="0" max="200000" step="50" value="900" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-label">
+            <span>4. Prompt 快取折扣</span>
+            <span class="num" id="effectiveInputLabel">有效輸入單價：$1.65 / 百萬</span>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="cacheHitPct">快取命中輸入比例（%）</label>
+              <span class="field-hint">重複上下文／多輪對話比例</span>
+            </div>
+            <div class="input-wrap">
+              <input type="range" id="cacheHitRange" min="0" max="95" step="5" value="50" aria-label="Cached input share slider" />
+              <input type="number" id="cacheHitPct" class="compact-num" min="0" max="100" step="1" value="50" />
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="cacheDiscountPct">快取讀取折扣（%）</label>
+              <span class="field-hint">OpenAI 50% &middot; Gemini 75% &middot; Claude 90%</span>
+            </div>
+            <div class="input-wrap">
+              <input type="range" id="cacheDiscountRange" min="0" max="95" step="5" value="90" aria-label="Cache discount slider" />
+              <input type="number" id="cacheDiscountPct" class="compact-num" min="0" max="100" step="1" value="90" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Live Comparison Results -->
+      <div class="results-sticky">
+        <div class="winner-banner sub-wins" id="winnerBanner" role="status" aria-live="polite">
+          <span class="winner-kicker" id="winnerKicker">最划算方案建議</span>
+          <h2 class="winner-headline" id="winnerHeadline">固定月費訂閱 Wins — Save $26.26/mo</h2>
+          <p class="winner-sub" id="winnerSub">一年可省 $315（以目前用量計算比 API 按量計費便宜 57%）。</p>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">API 按量計費</div>
+            <div class="kpi-value num" id="apiMonthlyVal">$46.26/月</div>
+            <div class="kpi-sub num" id="apiAnnualVal">$555.12 / 年</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">固定月費訂閱</div>
+            <div class="kpi-value num" id="subMonthlyVal">$20.00/月</div>
+            <div class="kpi-sub num" id="subAnnualVal">$240.00 / 年</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">損益平衡門檻</div>
+            <div class="kpi-value num" id="breakEvenDayVal">35 次 / 天</div>
+            <div class="kpi-sub num" id="breakEvenMoVal">1,038 prompts / 月</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">每次提示有效成本</div>
+            <div class="kpi-value num" id="costPerPromptApiVal">$0.0193</div>
+            <div class="kpi-sub num" id="costPerPromptSubVal">訂閱方案：$0.0083 / 次</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title" style="margin-bottom: 14px;">每月成本視覺比較</h3>
+          <div class="bars-box">
+            <div class="bar-item">
+              <div class="bar-header">
+                <span>固定月費訂閱</span>
+                <span class="num" id="barSubText">$20.00/月</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill bar-sub" id="barSubFill"></div>
+              </div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-header">
+                <span>API 成本（啟用快取）</span>
+                <span class="num" id="barApiText">$46.26/月</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill bar-api" id="barApiFill"></div>
+              </div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-header">
+                <span>API 成本（未啟用快取）</span>
+                <span class="num" id="barNoCacheText">$57.60/月</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill bar-nocache" id="barNoCacheFill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="share-row" style="margin-top: 18px;">
+            <button type="button" class="btn-share" id="copyShareBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>複製結果分享</span>
+            </button>
+            <button type="button" class="btn-reset" id="resetBtn">重設預設值</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title" style="margin-bottom: 12px;">每月 Token 用量與費用拆解</h3>
+          <ul class="breakdown-list">
+            <li>
+              <span>每月輸入總量</span>
+              <span class="num" id="bdInputVol">8.40M tokens</span>
+            </li>
+            <li>
+              <span>每月輸出總量</span>
+              <span class="num" id="bdOutputVol">2.16M tokens</span>
+            </li>
+            <li>
+              <span>未快取輸入費用</span>
+              <span class="num" id="bdUncachedCost">$12.60</span>
+            </li>
+            <li>
+              <span>已快取輸入費用</span>
+              <span class="num" id="bdCachedCost">$1.26</span>
+            </li>
+            <li>
+              <span>Prompt 快取省下金額</span>
+              <span class="num savings-pill" id="bdCacheSavings">-$11.34 / 月</span>
+            </li>
+            <li>
+              <span>輸出 Token 費用</span>
+              <span class="num" id="bdOutputCost">$32.40</span>
+            </li>
+            <li>
+              <span>每月預估 API 總支出</span>
+              <span class="num" id="bdTotalApi">$46.26 / 月</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cross-Model Comparison -->
+    <section class="panel section-block" aria-labelledby="model-compare-heading">
+      <h2 class="section-heading" id="model-compare-heading">相同用量對比 4 種模型等級</h2>
+      <p class="section-sub">比較切換不同 API 模型等級後，與你目前的 <span class="num" id="tableSubRef">$20/月</span> 訂閱方案相比的每月帳單差異。</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>模型等級</th>
+              <th class="right">輸入 / 輸出 ($/1M)</th>
+              <th class="right">API 月費</th>
+              <th class="right">損益平衡</th>
+              <th class="right">勝出方案</th>
+            </tr>
+          </thead>
+          <tbody id="modelCompareBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Recommended AI & Builder Stack (Affiliate Slot) -->
+    <section class="section-block" aria-labelledby="stack-heading">
+      <h2 class="section-heading" id="stack-heading">推薦 AI 與開發者工具</h2>
+      <p class="section-sub">開發者搭配 LLM API 常用的控管預算、多模型路由與快速部署工具。</p>
+
+      <div class="disclosure-box">
+        <strong>聯盟行銷揭露聲明（FTC）：</strong> 本頁部分連結可能為聯盟行銷連結。若你透過連結註冊或購買，CalcBench 可能獲得分潤，但不會增加你的任何費用。所有試算公式與比較結果皆保持獨立中立。
+      </div>
+
+      <div class="stack-grid">
+        <a class="stack-card" data-affiliate-key="openrouter" href="https://openrouter.ai/" target="_blank" rel="noopener noreferrer sponsored">
+          <div>
+            <div class="stack-cat">統一 API 閘道</div>
+            <h3>OpenRouter</h3>
+            <p>透過單一相容 API 金鑰存取 GPT-4o、Claude Sonnet、Gemini Pro 與開源模型，並支援預算上限設定。</p>
+          </div>
+          <span class="stack-link"><span>探索 OpenRouter</span><span aria-hidden="true">&rarr;</span></span>
+        </a>
+
+        <a class="stack-card" data-affiliate-key="anthropic" href="https://console.anthropic.com/" target="_blank" rel="noopener noreferrer sponsored">
+          <div>
+            <div class="stack-cat">官方直連 API</div>
+            <h3>Anthropic Console</h3>
+            <p>官方按量計費 Claude API，支援高達 90% Prompt 快取折扣與評估工作台。</p>
+          </div>
+          <span class="stack-link"><span>開啟 Anthropic Console</span><span aria-hidden="true">&rarr;</span></span>
+        </a>
+
+        <a class="stack-card" data-affiliate-key="cursor" href="https://www.cursor.com/" target="_blank" rel="noopener noreferrer sponsored">
+          <div>
+            <div class="stack-cat">AI 程式碼編輯器</div>
+            <h3>Cursor</h3>
+            <p>結合固定月費 IDE 與自備 API 金鑰彈性，高效完成跨檔案程式碼修改。</p>
+          </div>
+          <span class="stack-link"><span>試用 Cursor</span><span aria-hidden="true">&rarr;</span></span>
+        </a>
+
+        <a class="stack-card" data-affiliate-key="vercel" href="https://vercel.com/" target="_blank" rel="noopener noreferrer sponsored">
+          <div>
+            <div class="stack-cat">AI 應用部署平台</div>
+            <h3>Vercel</h3>
+            <p>免維護伺服器，幾秒內即可上線串流 LLM 介面、Edge Functions 與 AI SDK 原型。</p>
+          </div>
+          <span class="stack-link"><span>使用 Vercel 部署</span><span aria-hidden="true">&rarr;</span></span>
+        </a>
+
+        <a class="stack-card" data-affiliate-key="digitalocean" href="https://www.digitalocean.com/" target="_blank" rel="noopener noreferrer sponsored">
+          <div>
+            <div class="stack-cat">雲端基礎設施</div>
+            <h3>DigitalOcean</h3>
+            <p>價格透明的雲端主機與 GPU 實例，適合執行背景 AI Agent、排程任務與自架代理服務。</p>
+          </div>
+          <span class="stack-link"><span>查看 DigitalOcean</span><span aria-hidden="true">&rarr;</span></span>
+        </a>
+
+        <a class="stack-card" data-affiliate-key="make" href="https://www.make.com/" target="_blank" rel="noopener noreferrer sponsored">
+          <div>
+            <div class="stack-cat">工作流自動化</div>
+            <h3>Make</h3>
+            <p>以視覺化方式串接 LLM API 與 Slack、Gmail、Notion 及 CRM，免去手寫 Webhook 維運。</p>
+          </div>
+          <span class="stack-link"><span>用 Make 建立自動化</span><span aria-hidden="true">&rarr;</span></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section-block" aria-labelledby="faq-heading">
+      <h2 class="section-heading" id="faq-heading">常見問題</h2>
+      <div class="faq-grid">
+        <details class="faq-item" open>
+          <summary>什麼情況下使用 LLM API 會比每月 $20 的 AI 訂閱更省錢？</summary>
+          <p>若是輕度到中度使用（例如每天 10 到 30 次簡短提問），API 按量計費每月往往只需 $2 到 $10，明顯低於 $20 固定訂閱。但若是高頻寫程式或長上下文 Agent 工作流程，很快就會超過損益平衡點，改用月費方案或 Mini/Flash 輕量模型反而更省。</p>
+        </details>
+        <details class="faq-item">
+          <summary>Prompt 快取如何降低每月的 LLM API 費用？</summary>
+          <p>Prompt 快取會針對重複輸入的上下文（如系統提示、程式碼檔案或多輪對話紀錄）提供 50% 至 90% 的折扣（依各家供應商而異）。當 60% 至 80% 的輸入 Token 命中快取時，有效輸入成本會大幅下降，輸出費率則維持不變。</p>
+        </details>
+        <details class="faq-item">
+          <summary>計算機內的 Token 費率是固定的還是可以自行修改？</summary>
+          <p>每一項輸入與輸出的每百萬 Token 價格、快取折扣比例與月費訂閱金額都可直接在頁面上即時編輯。內建模型預設值僅供快速起手，官方調價或使用自訂模型時隨時可覆寫。</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Cross-Navigation Sibling Tools -->
+    <section class="section-block" aria-labelledby="more-tools-heading">
+      <h2 class="section-heading" id="more-tools-heading">CalcBench 更多免費工具</h2>
+      <div class="sibling-grid">
+        <a class="sibling-card" href="https://hwankatarinabluu.github.io/calcbench/zh-tw/">
+          <strong>CalcBench 首頁 →</strong>
+          <span>瀏覽所有免費、純瀏覽器運算的 2026 成本、節稅與旅遊計算機。</span>
+        </a>
+        <a class="sibling-card" href="https://hwankatarinabluu.github.io/us-tax-2026/zh-tw/">
+          <strong>2026 美國年底節稅試算機 →</strong>
+          <span>在 12 月 31 日前試算 W-2 與 1099 的 401(k)、IRA 與 HSA 節稅額。</span>
+        </a>
+        <a class="sibling-card" href="https://hwankatarinabluu.github.io/japan-korea-trip-calc/zh-tw/">
+          <strong>東京 vs. 大阪 vs. 首爾旅遊預算 →</strong>
+          <span>以美元、日圓與韓元比較 3–14 天日韓自由行預算。</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="brand" style="margin-bottom: 5px;">
+          <span>CalcBench</span>
+        </div>
+        <p class="footer-note">純瀏覽器試算工具，僅供規劃參考。最新 API 計費標準請以各供應商官方定價頁面為準。</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="https://hwankatarinabluu.github.io/calcbench/zh-tw/">CalcBench 首頁</a>
+        <a href="https://hwankatarinabluu.github.io/ai-cost-calc/zh-tw/">AI 成本計算機</a>
+        <a href="https://hwankatarinabluu.github.io/us-tax-2026/zh-tw/">美國節稅 2026</a>
+        <a href="https://hwankatarinabluu.github.io/japan-korea-trip-calc/zh-tw/">日韓旅遊預算</a>
+      </nav>
+    </div>
+  </footer>
+<!-- I18N_COMPLIANCE_FOOTER_START -->
+<aside class="cb-legal-footer" role="note" aria-label="法令揭露、隱私保護與免責聲明（台灣／香港：公平交易法）" data-legal-footer="zh-tw"><p class="cb-legal-footer__title">法令揭露、隱私保護與免責聲明（台灣／香港：公平交易法）</p><ul class="cb-legal-footer__list"><li>公平交易法揭露：【廣告／聯盟行銷揭露】本頁包含合作推廣連結。透過推薦連結申辦或預訂可能為 CalcBench 帶來分潤，但不會增加你的任何費用，亦不影響計算公式的客觀性。</li><li>隱私保護：100% 本機瀏覽器運算，不使用 Cookie、不載入第三方分析追蹤或外部 CDN／字型，也不永久儲存任何資料；輸入內容僅暫存於瀏覽器記憶體，關閉分頁即銷毀。</li><li>商標非關聯聲明：本工具為獨立開發之免費試算工具，與 OpenAI、Anthropic、Google 或美國 IRS 無從屬或官方合作關係。</li><li>使用地區聲明：本服務針對非歐盟地區（美國、日本、台灣／香港及美洲）使用者設計，並非為歐盟／歐洲經濟區（EEA）境內使用而提供。</li></ul></aside>
+<!-- I18N_COMPLIANCE_FOOTER_END -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    window.AFFILIATE_LINKS = {
+      openrouter: "https://openrouter.ai/", /* REPLACE_WITH_AFFILIATE_LINK */
+      anthropic: "https://console.anthropic.com/", /* REPLACE_WITH_AFFILIATE_LINK */
+      cursor: "https://www.cursor.com/", /* REPLACE_WITH_AFFILIATE_LINK */
+      vercel: "https://vercel.com/", /* REPLACE_WITH_AFFILIATE_LINK */
+      digitalocean: "https://www.digitalocean.com/", /* REPLACE_WITH_AFFILIATE_LINK */
+      make: "https://www.make.com/" /* REPLACE_WITH_AFFILIATE_LINK */
+    };
+
+    (function () {
+      var TOOL_URL = "https://hwankatarinabluu.github.io/ai-cost-calc/";
+
+      var MODEL_PRESETS = {
+        gpt4o: {
+          name: "GPT-4o",
+          inputRate: 2.5,
+          outputRate: 10.0,
+          cacheDiscount: 50
+        },
+        sonnet: {
+          name: "Claude Sonnet",
+          inputRate: 3.0,
+          outputRate: 15.0,
+          cacheDiscount: 90
+        },
+        geminiPro: {
+          name: "Gemini Pro",
+          inputRate: 1.25,
+          outputRate: 10.0,
+          cacheDiscount: 75
+        },
+        miniFlash: {
+          name: "Mini / Flash Tier",
+          inputRate: 0.15,
+          outputRate: 0.6,
+          cacheDiscount: 75
+        }
+      };
+
+      var USAGE_PRESETS = {
+        casual: {
+          label: "Casual Writer (15 prompts/day)",
+          subMonthly: 20,
+          model: "gpt4o",
+          promptsPerDay: 15,
+          activeDays: 30,
+          inputTokens: 800,
+          outputTokens: 500,
+          cacheHitPct: 15,
+          cacheDiscountPct: 50
+        },
+        developer: {
+          label: "Daily Developer (80 prompts/day)",
+          subMonthly: 20,
+          model: "sonnet",
+          promptsPerDay: 80,
+          activeDays: 30,
+          inputTokens: 3500,
+          outputTokens: 900,
+          cacheHitPct: 50,
+          cacheDiscountPct: 90
+        },
+        power: {
+          label: "Power Builder / Agent User (300 prompts/day)",
+          subMonthly: 200,
+          model: "sonnet",
+          promptsPerDay: 300,
+          activeDays: 30,
+          inputTokens: 8000,
+          outputTokens: 1200,
+          cacheHitPct: 75,
+          cacheDiscountPct: 90
+        }
+      };
+
+      var state = {
+        activePreset: "developer",
+        activeModel: "sonnet",
+        subMonthly: 20,
+        inputRate: 3.0,
+        outputRate: 15.0,
+        promptsPerDay: 80,
+        activeDays: 30,
+        inputTokens: 3500,
+        outputTokens: 900,
+        cacheHitPct: 50,
+        cacheDiscountPct: 90
+      };
+
+      function clamp(val, min, max) {
+        if (!isFinite(val)) return min;
+        return Math.min(max, Math.max(min, val));
+      }
+
+      function computeScenario(params) {
+        var subMonthly = Math.max(0, Number(params.subMonthly) || 0);
+        var inputRate = Math.max(0, Number(params.inputRate) || 0);
+        var outputRate = Math.max(0, Number(params.outputRate) || 0);
+        var promptsPerDay = Math.max(0, Number(params.promptsPerDay) || 0);
+        var activeDays = clamp(Number(params.activeDays) || 1, 1, 31);
+        var inputTokens = Math.max(0, Number(params.inputTokens) || 0);
+        var outputTokens = Math.max(0, Number(params.outputTokens) || 0);
+        var cacheHitShare = clamp(Number(params.cacheHitPct) || 0, 0, 100) / 100;
+        var cacheDiscount = clamp(Number(params.cacheDiscountPct) || 0, 0, 100) / 100;
+
+        var monthlyPrompts = promptsPerDay * activeDays;
+        var monthlyInputTokens = monthlyPrompts * inputTokens;
+        var monthlyOutputTokens = monthlyPrompts * outputTokens;
+
+        var uncachedInputTokens = monthlyInputTokens * (1 - cacheHitShare);
+        var cachedInputTokens = monthlyInputTokens * cacheHitShare;
+
+        var uncachedInputCost = (uncachedInputTokens / 1e6) * inputRate;
+        var cachedInputCost = (cachedInputTokens / 1e6) * inputRate * (1 - cacheDiscount);
+        var inputCostNoCache = (monthlyInputTokens / 1e6) * inputRate;
+        var cacheSavingsMonthly = inputCostNoCache - (uncachedInputCost + cachedInputCost);
+        var outputCost = (monthlyOutputTokens / 1e6) * outputRate;
+
+        var apiMonthly = uncachedInputCost + cachedInputCost + outputCost;
+        var apiMonthlyNoCache = inputCostNoCache + outputCost;
+        var apiAnnual = apiMonthly * 12;
+        var subAnnual = subMonthly * 12;
+
+        var effectiveInputRate = inputRate * (1 - cacheHitShare * cacheDiscount);
+        var costPerPromptApi =
+          (inputTokens / 1e6) * effectiveInputRate +
+          (outputTokens / 1e6) * outputRate;
+        var costPerPromptSub = monthlyPrompts > 0 ? subMonthly / monthlyPrompts : null;
+
+        var breakEvenPromptsMonthly =
+          costPerPromptApi > 0 ? subMonthly / costPerPromptApi : Infinity;
+        var breakEvenPromptsPerDay =
+          isFinite(breakEvenPromptsMonthly) && activeDays > 0
+            ? breakEvenPromptsMonthly / activeDays
+            : Infinity;
+
+        var diffMonthly = Math.abs(apiMonthly - subMonthly);
+        var diffAnnual = diffMonthly * 12;
+        var winner = "tie";
+        if (apiMonthly + 0.005 < subMonthly) {
+          winner = "api";
+        } else if (subMonthly + 0.005 < apiMonthly) {
+          winner = "sub";
+        }
+
+        var higherCost = Math.max(apiMonthly, subMonthly);
+        var savingsPct = higherCost > 0 ? (diffMonthly / higherCost) * 100 : 0;
+
+        return {
+          subMonthly: subMonthly,
+          subAnnual: subAnnual,
+          monthlyPrompts: monthlyPrompts,
+          monthlyInputTokens: monthlyInputTokens,
+          monthlyOutputTokens: monthlyOutputTokens,
+          uncachedInputCost: uncachedInputCost,
+          cachedInputCost: cachedInputCost,
+          cacheSavingsMonthly: cacheSavingsMonthly,
+          outputCost: outputCost,
+          apiMonthly: apiMonthly,
+          apiMonthlyNoCache: apiMonthlyNoCache,
+          apiAnnual: apiAnnual,
+          effectiveInputRate: effectiveInputRate,
+          costPerPromptApi: costPerPromptApi,
+          costPerPromptSub: costPerPromptSub,
+          breakEvenPromptsMonthly: breakEvenPromptsMonthly,
+          breakEvenPromptsPerDay: breakEvenPromptsPerDay,
+          winner: winner,
+          diffMonthly: diffMonthly,
+          diffAnnual: diffAnnual,
+          savingsPct: savingsPct
+        };
+      }
+
+      function fmtMoney(val) {
+        return "$" + Number(val || 0).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function fmtWholeMoney(val) {
+        return "$" + Math.round(Number(val || 0)).toLocaleString("en-US");
+      }
+
+      function fmtPerPrompt(val) {
+        if (val === null || !isFinite(val)) return "N/A";
+        if (val === 0) return "$0.0000";
+        if (val < 0.01) return "$" + val.toFixed(4);
+        if (val < 1) return "$" + val.toFixed(3);
+        return fmtMoney(val);
+      }
+
+      function fmtTokens(count) {
+        if (count >= 1e6) {
+          return (count / 1e6).toFixed(2) + "M tokens";
+        }
+        if (count >= 1e3) {
+          return (count / 1e3).toFixed(1) + "K tokens";
+        }
+        return Math.round(count) + " tokens";
+      }
+
+      function fmtTokensCompact(count) {
+        if (count >= 1e6) return (count / 1e6).toFixed(1) + "M";
+        if (count >= 1e3) return (count / 1e3).toFixed(0) + "K";
+        return String(Math.round(count));
+      }
+
+      function getActiveModelLabel() {
+        if (state.activeModel && MODEL_PRESETS[state.activeModel]) {
+          return MODEL_PRESETS[state.activeModel].name;
+        }
+        return "Custom Model ($" + state.inputRate.toFixed(2) + "/$" + state.outputRate.toFixed(2) + ")";
+      }
+
+      function hydrateAffiliateLinks() {
+        var links = window.AFFILIATE_LINKS || {};
+        var nodes = document.querySelectorAll("[data-affiliate-key]");
+        for (var i = 0; i < nodes.length; i++) {
+          var key = nodes[i].getAttribute("data-affiliate-key");
+          if (key && typeof links[key] === "string" && links[key].length > 0) {
+            nodes[i].setAttribute("href", links[key]);
+          }
+        }
+      }
+
+      var els = {
+        subMonthly: document.getElementById("subMonthly"),
+        inputRate: document.getElementById("inputRate"),
+        outputRate: document.getElementById("outputRate"),
+        promptsRange: document.getElementById("promptsRange"),
+        promptsPerDay: document.getElementById("promptsPerDay"),
+        daysRange: document.getElementById("daysRange"),
+        activeDays: document.getElementById("activeDays"),
+        inputTokensRange: document.getElementById("inputTokensRange"),
+        inputTokens: document.getElementById("inputTokens"),
+        outputTokensRange: document.getElementById("outputTokensRange"),
+        outputTokens: document.getElementById("outputTokens"),
+        cacheHitRange: document.getElementById("cacheHitRange"),
+        cacheHitPct: document.getElementById("cacheHitPct"),
+        cacheDiscountRange: document.getElementById("cacheDiscountRange"),
+        cacheDiscountPct: document.getElementById("cacheDiscountPct"),
+        monthlyPromptsHint: document.getElementById("monthlyPromptsHint"),
+        effectiveInputLabel: document.getElementById("effectiveInputLabel"),
+        winnerBanner: document.getElementById("winnerBanner"),
+        winnerKicker: document.getElementById("winnerKicker"),
+        winnerHeadline: document.getElementById("winnerHeadline"),
+        winnerSub: document.getElementById("winnerSub"),
+        apiMonthlyVal: document.getElementById("apiMonthlyVal"),
+        apiAnnualVal: document.getElementById("apiAnnualVal"),
+        subMonthlyVal: document.getElementById("subMonthlyVal"),
+        subAnnualVal: document.getElementById("subAnnualVal"),
+        breakEvenDayVal: document.getElementById("breakEvenDayVal"),
+        breakEvenMoVal: document.getElementById("breakEvenMoVal"),
+        costPerPromptApiVal: document.getElementById("costPerPromptApiVal"),
+        costPerPromptSubVal: document.getElementById("costPerPromptSubVal"),
+        barSubText: document.getElementById("barSubText"),
+        barSubFill: document.getElementById("barSubFill"),
+        barApiText: document.getElementById("barApiText"),
+        barApiFill: document.getElementById("barApiFill"),
+        barNoCacheText: document.getElementById("barNoCacheText"),
+        barNoCacheFill: document.getElementById("barNoCacheFill"),
+        bdInputVol: document.getElementById("bdInputVol"),
+        bdOutputVol: document.getElementById("bdOutputVol"),
+        bdUncachedCost: document.getElementById("bdUncachedCost"),
+        bdCachedCost: document.getElementById("bdCachedCost"),
+        bdCacheSavings: document.getElementById("bdCacheSavings"),
+        bdOutputCost: document.getElementById("bdOutputCost"),
+        bdTotalApi: document.getElementById("bdTotalApi"),
+        tableSubRef: document.getElementById("tableSubRef"),
+        modelCompareBody: document.getElementById("modelCompareBody"),
+        copyShareBtn: document.getElementById("copyShareBtn"),
+        resetBtn: document.getElementById("resetBtn"),
+        toast: document.getElementById("toast")
+      };
+
+      var lastResult = null;
+      var toastTimer = null;
+
+      function showToast(msg) {
+        if (!els.toast) return;
+        els.toast.textContent = msg;
+        els.toast.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          els.toast.classList.remove("show");
+        }, 2600);
+      }
+
+      function updateActiveButtons() {
+        var presetBtns = document.querySelectorAll("[data-preset]");
+        for (var i = 0; i < presetBtns.length; i++) {
+          presetBtns[i].classList.toggle(
+            "active",
+            presetBtns[i].getAttribute("data-preset") === state.activePreset
+          );
+        }
+
+        var subBtns = document.querySelectorAll("[data-sub]");
+        for (var j = 0; j < subBtns.length; j++) {
+          subBtns[j].classList.toggle(
+            "active",
+            Number(subBtns[j].getAttribute("data-sub")) === Number(state.subMonthly)
+          );
+        }
+
+        var modelBtns = document.querySelectorAll("[data-model]");
+        for (var k = 0; k < modelBtns.length; k++) {
+          modelBtns[k].classList.toggle(
+            "active",
+            modelBtns[k].getAttribute("data-model") === state.activeModel
+          );
+        }
+      }
+
+      function syncInputsFromState() {
+        els.subMonthly.value = state.subMonthly;
+        els.inputRate.value = state.inputRate;
+        els.outputRate.value = state.outputRate;
+        els.promptsPerDay.value = state.promptsPerDay;
+        els.promptsRange.value = clamp(state.promptsPerDay, 1, 500);
+        els.activeDays.value = state.activeDays;
+        els.daysRange.value = clamp(state.activeDays, 1, 31);
+        els.inputTokens.value = state.inputTokens;
+        els.inputTokensRange.value = clamp(state.inputTokens, 100, 32000);
+        els.outputTokens.value = state.outputTokens;
+        els.outputTokensRange.value = clamp(state.outputTokens, 100, 8000);
+        els.cacheHitPct.value = state.cacheHitPct;
+        els.cacheHitRange.value = clamp(state.cacheHitPct, 0, 95);
+        els.cacheDiscountPct.value = state.cacheDiscountPct;
+        els.cacheDiscountRange.value = clamp(state.cacheDiscountPct, 0, 95);
+        updateActiveButtons();
+      }
+
+      function render() {
+        var r = computeScenario(state);
+        lastResult = r;
+
+        els.monthlyPromptsHint.textContent =
+          r.monthlyPrompts.toLocaleString("en-US") + " prompts/mo";
+        els.effectiveInputLabel.textContent =
+          "Eff. Input: $" + r.effectiveInputRate.toFixed(2) + " / 1M";
+
+        els.winnerBanner.classList.remove("sub-wins", "tie-wins");
+        if (r.winner === "api") {
+          els.winnerKicker.textContent = "Winner: Pay-As-You-Go LLM API";
+          els.winnerHeadline.textContent =
+            "Pay-As-You-Go API Wins — Save " + fmtMoney(r.diffMonthly) + "/mo";
+          els.winnerSub.textContent =
+            "That saves " +
+            fmtWholeMoney(r.diffAnnual) +
+            "/year (" +
+            Math.round(r.savingsPct) +
+            "% cheaper than a " +
+            fmtMoney(r.subMonthly) +
+            "/mo subscription).";
+        } else if (r.winner === "sub") {
+          els.winnerBanner.classList.add("sub-wins");
+          els.winnerKicker.textContent = "Winner: Flat Monthly Subscription";
+          els.winnerHeadline.textContent =
+            "Flat Subscription Wins — Save " + fmtMoney(r.diffMonthly) + "/mo";
+          els.winnerSub.textContent =
+            "That saves " +
+            fmtWholeMoney(r.diffAnnual) +
+            "/year (" +
+            Math.round(r.savingsPct) +
+            "% cheaper than pay-as-you-go API at your current volume).";
+        } else {
+          els.winnerBanner.classList.add("tie-wins");
+          els.winnerKicker.textContent = "Exact Break-Even";
+          els.winnerHeadline.textContent = "API and Flat Subscription Cost the Same";
+          els.winnerSub.textContent =
+            "Both options land at " +
+            fmtMoney(r.apiMonthly) +
+            "/mo (" +
+            fmtWholeMoney(r.apiAnnual) +
+            "/year).";
+        }
+
+        els.apiMonthlyVal.textContent = fmtMoney(r.apiMonthly) + "/mo";
+        els.apiAnnualVal.textContent = fmtMoney(r.apiAnnual) + " / year";
+        els.subMonthlyVal.textContent = fmtMoney(r.subMonthly) + "/mo";
+        els.subAnnualVal.textContent = fmtMoney(r.subAnnual) + " / year";
+
+        if (isFinite(r.breakEvenPromptsPerDay)) {
+          els.breakEvenDayVal.textContent =
+            Math.round(r.breakEvenPromptsPerDay).toLocaleString("en-US") + " / day";
+          els.breakEvenMoVal.textContent =
+            Math.round(r.breakEvenPromptsMonthly).toLocaleString("en-US") + " prompts / mo";
+        } else {
+          els.breakEvenDayVal.textContent = "Unlimited";
+          els.breakEvenMoVal.textContent = "Zero API rate";
+        }
+
+        els.costPerPromptApiVal.textContent = fmtPerPrompt(r.costPerPromptApi);
+        els.costPerPromptSubVal.textContent =
+          "Plan: " + fmtPerPrompt(r.costPerPromptSub) + " / prompt";
+
+        var maxBar = Math.max(r.subMonthly, r.apiMonthly, r.apiMonthlyNoCache, 1);
+        els.barSubText.textContent = fmtMoney(r.subMonthly) + "/mo";
+        els.barApiText.textContent = fmtMoney(r.apiMonthly) + "/mo";
+        els.barNoCacheText.textContent = fmtMoney(r.apiMonthlyNoCache) + "/mo";
+        els.barSubFill.style.width = ((r.subMonthly / maxBar) * 100).toFixed(1) + "%";
+        els.barApiFill.style.width = ((r.apiMonthly / maxBar) * 100).toFixed(1) + "%";
+        els.barNoCacheFill.style.width =
+          ((r.apiMonthlyNoCache / maxBar) * 100).toFixed(1) + "%";
+
+        els.bdInputVol.textContent = fmtTokens(r.monthlyInputTokens);
+        els.bdOutputVol.textContent = fmtTokens(r.monthlyOutputTokens);
+        els.bdUncachedCost.textContent = fmtMoney(r.uncachedInputCost);
+        els.bdCachedCost.textContent = fmtMoney(r.cachedInputCost);
+        els.bdCacheSavings.textContent = "-" + fmtMoney(r.cacheSavingsMonthly) + " / mo";
+        els.bdOutputCost.textContent = fmtMoney(r.outputCost);
+        els.bdTotalApi.textContent = fmtMoney(r.apiMonthly) + " / mo";
+
+        els.tableSubRef.textContent = fmtMoney(r.subMonthly) + "/mo";
+        renderModelComparison();
+      }
+
+      function renderModelComparison() {
+        var keys = ["gpt4o", "sonnet", "geminiPro", "miniFlash"];
+        var rowsHtml = "";
+        for (var i = 0; i < keys.length; i++) {
+          var key = keys[i];
+          var m = MODEL_PRESETS[key];
+          var res = computeScenario({
+            subMonthly: state.subMonthly,
+            inputRate: m.inputRate,
+            outputRate: m.outputRate,
+            promptsPerDay: state.promptsPerDay,
+            activeDays: state.activeDays,
+            inputTokens: state.inputTokens,
+            outputTokens: state.outputTokens,
+            cacheHitPct: state.cacheHitPct,
+            cacheDiscountPct: m.cacheDiscount
+          });
+          var isSelected = state.activeModel === key;
+          var beLabel = isFinite(res.breakEvenPromptsPerDay)
+            ? Math.round(res.breakEvenPromptsPerDay).toLocaleString("en-US") + "/day"
+            : "Unlimited";
+          var verdictClass = res.winner === "api" ? "verdict-api" : "verdict-sub";
+          var verdictText =
+            res.winner === "api"
+              ? "API saves " + fmtMoney(res.diffMonthly)
+              : res.winner === "sub"
+                ? "Plan saves " + fmtMoney(res.diffMonthly)
+                : "Tie";
+
+          rowsHtml +=
+            '<tr class="' +
+            (isSelected ? "selected-row" : "") +
+            '">' +
+            "<td><strong>" +
+            m.name +
+            "</strong></td>" +
+            '<td class="right num">$' +
+            m.inputRate.toFixed(2) +
+            " / $" +
+            m.outputRate.toFixed(2) +
+            "</td>" +
+            '<td class="right num">' +
+            fmtMoney(res.apiMonthly) +
+            "</td>" +
+            '<td class="right num">' +
+            beLabel +
+            "</td>" +
+            '<td class="right"><span class="verdict-chip ' +
+            verdictClass +
+            '">' +
+            verdictText +
+            "</span></td>" +
+            "</tr>";
+        }
+        els.modelCompareBody.innerHTML = rowsHtml;
+      }
+
+      function applyPreset(key) {
+        var p = USAGE_PRESETS[key];
+        if (!p) return;
+        var m = MODEL_PRESETS[p.model];
+        state.activePreset = key;
+        state.activeModel = p.model;
+        state.subMonthly = p.subMonthly;
+        state.inputRate = m.inputRate;
+        state.outputRate = m.outputRate;
+        state.promptsPerDay = p.promptsPerDay;
+        state.activeDays = p.activeDays;
+        state.inputTokens = p.inputTokens;
+        state.outputTokens = p.outputTokens;
+        state.cacheHitPct = p.cacheHitPct;
+        state.cacheDiscountPct = p.cacheDiscountPct;
+        syncInputsFromState();
+        render();
+      }
+
+      function applyModel(key) {
+        var m = MODEL_PRESETS[key];
+        if (!m) return;
+        state.activePreset = "";
+        state.activeModel = key;
+        state.inputRate = m.inputRate;
+        state.outputRate = m.outputRate;
+        state.cacheDiscountPct = m.cacheDiscount;
+        syncInputsFromState();
+        render();
+      }
+
+      function buildShareText() {
+        var r = lastResult || computeScenario(state);
+        var modelName = getActiveModelLabel();
+        var verdictLine =
+          r.winner === "api"
+            ? "Pay-As-You-Go API saves " + fmtMoney(r.diffMonthly) + "/mo (" + fmtWholeMoney(r.diffAnnual) + "/yr)"
+            : r.winner === "sub"
+              ? "Flat Subscription saves " + fmtMoney(r.diffMonthly) + "/mo (" + fmtWholeMoney(r.diffAnnual) + "/yr)"
+              : "Exact break-even at " + fmtMoney(r.apiMonthly) + "/mo";
+        var beText = isFinite(r.breakEvenPromptsPerDay)
+          ? Math.round(r.breakEvenPromptsPerDay).toLocaleString("en-US") + " prompts/day"
+          : "Unlimited";
+
+        return (
+          "AI Cost Breakdown (" +
+          state.promptsPerDay +
+          " prompts/day, " +
+          modelName +
+          "): API " +
+          fmtMoney(r.apiMonthly) +
+          "/mo vs " +
+          fmtMoney(r.subMonthly) +
+          "/mo Plan -> " +
+          verdictLine +
+          ".\n" +
+          "Break-even: " +
+          beText +
+          " | " +
+          fmtTokensCompact(r.monthlyInputTokens) +
+          " input + " +
+          fmtTokensCompact(r.monthlyOutputTokens) +
+          " output tokens/mo (" +
+          state.cacheHitPct +
+          "% cached).\n" +
+          "Run your own numbers: " +
+          TOOL_URL
+        );
+      }
+
+      function copyToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text);
+        }
+        return new Promise(function (resolve, reject) {
+          try {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            resolve();
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      function bindPair(rangeEl, numEl, fieldName, min, max) {
+        rangeEl.addEventListener("input", function () {
+          state.activePreset = "";
+          state[fieldName] = clamp(Number(rangeEl.value), min, max);
+          numEl.value = state[fieldName];
+          updateActiveButtons();
+          render();
+        });
+        numEl.addEventListener("input", function () {
+          state.activePreset = "";
+          var parsed = parseFloat(numEl.value);
+          state[fieldName] = isNaN(parsed) ? min : clamp(parsed, min, max);
+          rangeEl.value = clamp(
+            state[fieldName],
+            Number(rangeEl.min),
+            Number(rangeEl.max)
+          );
+          updateActiveButtons();
+          render();
+        });
+      }
+
+      var presetBtns = document.querySelectorAll("[data-preset]");
+      for (var i = 0; i < presetBtns.length; i++) {
+        presetBtns[i].addEventListener("click", function (e) {
+          applyPreset(e.currentTarget.getAttribute("data-preset"));
+        });
+      }
+
+      var subBtns = document.querySelectorAll("[data-sub]");
+      for (var j = 0; j < subBtns.length; j++) {
+        subBtns[j].addEventListener("click", function (e) {
+          state.activePreset = "";
+          state.subMonthly = Number(e.currentTarget.getAttribute("data-sub"));
+          syncInputsFromState();
+          render();
+        });
+      }
+
+      var modelBtns = document.querySelectorAll("[data-model]");
+      for (var k = 0; k < modelBtns.length; k++) {
+        modelBtns[k].addEventListener("click", function (e) {
+          applyModel(e.currentTarget.getAttribute("data-model"));
+        });
+      }
+
+      els.subMonthly.addEventListener("input", function () {
+        state.activePreset = "";
+        var v = parseFloat(els.subMonthly.value);
+        state.subMonthly = isNaN(v) ? 0 : Math.max(0, v);
+        updateActiveButtons();
+        render();
+      });
+
+      els.inputRate.addEventListener("input", function () {
+        state.activePreset = "";
+        state.activeModel = "";
+        var v = parseFloat(els.inputRate.value);
+        state.inputRate = isNaN(v) ? 0 : Math.max(0, v);
+        updateActiveButtons();
+        render();
+      });
+
+      els.outputRate.addEventListener("input", function () {
+        state.activePreset = "";
+        state.activeModel = "";
+        var v = parseFloat(els.outputRate.value);
+        state.outputRate = isNaN(v) ? 0 : Math.max(0, v);
+        updateActiveButtons();
+        render();
+      });
+
+      bindPair(els.promptsRange, els.promptsPerDay, "promptsPerDay", 0, 10000);
+      bindPair(els.daysRange, els.activeDays, "activeDays", 1, 31);
+      bindPair(els.inputTokensRange, els.inputTokens, "inputTokens", 0, 1000000);
+      bindPair(els.outputTokensRange, els.outputTokens, "outputTokens", 0, 200000);
+      bindPair(els.cacheHitRange, els.cacheHitPct, "cacheHitPct", 0, 100);
+      bindPair(els.cacheDiscountRange, els.cacheDiscountPct, "cacheDiscountPct", 0, 100);
+
+      els.copyShareBtn.addEventListener("click", function () {
+        var text = buildShareText();
+        copyToClipboard(text)
+          .then(function () {
+            showToast("Copied 3-line summary + URL to clipboard!");
+          })
+          .catch(function () {
+            showToast("Clipboard unavailable — copy URL from address bar");
+          });
+      });
+
+      els.resetBtn.addEventListener("click", function () {
+        applyPreset("developer");
+        showToast("Reset to Daily Developer preset");
+      });
+
+      hydrateAffiliateLinks();
+      syncInputsFromState();
+      render();
+    })();
+  </script>
+<!-- I18N_RUNTIME_START -->
+<script data-i18n-runtime="true">
+(function(){
+  var CFG = {"lang":"zh-tw","htmlLang":"zh-Hant","site":"ai-cost-calc","canonicalUrl":"https://hwankatarinabluu.github.io/ai-cost-calc/zh-tw/","enUrl":"https://hwankatarinabluu.github.io/ai-cost-calc/","baseOrigin":"https://hwankatarinabluu.github.io","pathPrefix":"zh-tw/","siteSlugs":["calcbench","ai-cost-calc","us-tax-2026","japan-korea-trip-calc"],"sharePrefix":"","copiedToast":"","phrases":[["For light to moderate usage—such as 10 to 30 short prompts per day—pay-as-you-go API pricing often costs between $2 and $10 per month, making it cheaper than a $20 flat subscription. Heavy daily coding or long-context agent workflows typically cross the break-even threshold quickly, where flat subscriptions or Mini/Flash tier models save significantly more.","若是輕度到中度使用（例如每天 10 到 30 次簡短提問），API 按量計費每月往往只需 $2 到 $10，明顯低於 $20 固定訂閱。但若是高頻寫程式或長上下文 Agent 工作流程，很快就會超過損益平衡點，改用月費方案或 Mini/Flash 輕量模型反而更省。"],["Prompt caching discounts repeated input context—such as system prompts, repository files, or multi-turn conversation history—by 50% to 90% depending on the provider. If 60% to 80% of your input tokens hit cache, your effective input token spend can drop dramatically while output token rates remain unchanged.","Prompt 快取會針對重複輸入的上下文（如系統提示、程式碼檔案或多輪對話紀錄）提供 50% 至 90% 的折扣（依各家供應商而異）。當 60% 至 80% 的輸入 Token 命中快取時，有效輸入成本會大幅下降，輸出費率則維持不變。"],["Every input and output $/1M token rate, cache discount percentage, and monthly subscription price is fully editable inline. Model presets provide convenient starting reference rates, and you can overwrite any number immediately as AI providers adjust pricing.","每一項輸入與輸出的每百萬 Token 價格、快取折扣比例與月費訂閱金額都可直接在頁面上即時編輯。內建模型預設值僅供快速起手，官方調價或使用自訂模型時隨時可覆寫。"],["Disclosure: Some links on this page may be affiliate links. If you sign up or purchase through them, CalcBench may earn a commission at no extra cost to you. Calculator estimates and model comparisons remain independent.","本頁部分連結可能為聯盟行銷連結。若你透過連結註冊或購買，CalcBench 可能獲得分潤，但不會增加你的任何費用。所有試算公式與比較結果皆保持獨立中立。"],["Compare flat monthly AI plans ($20/mo ChatGPT Plus, Claude Pro, Gemini AI Pro, or $100–$200/mo heavy tiers) against pay-as-you-go LLM API tokens with prompt caching and daily break-even math.","比較固定月費 AI 方案（$20/月 ChatGPT Plus、Claude Pro、Gemini AI Pro 或 $100–$200/月重度方案）與 LLM API 按量計費，結合 Prompt 快取折扣算出每日損益平衡點。"],["Reference $/1M rates are editable anytime—update the numbers above if your provider changes pricing or if you use a custom model.","上方每百萬 Token 參考價格隨時可直接修改，方便因應官方調價或自訂模型。"],["Access GPT-4o, Claude Sonnet, Gemini Pro, and open-weight models through one OpenAI-compatible API key with hard spend caps.","透過單一相容 API 金鑰存取 GPT-4o、Claude Sonnet、Gemini Pro 與開源模型，並支援預算上限設定。"],["Direct pay-as-you-go Claude API billing with prompt caching (up to 90% read discount) and prompt evaluation workbenches.","官方按量計費 Claude API，支援高達 90% Prompt 快取折扣與評估工作台。"],["Predictable cloud droplets and GPU instances for running background AI agents, cron pipelines, and self-hosted proxies.","價格透明的雲端主機與 GPU 實例，適合執行背景 AI Agent、排程任務與自架代理服務。"],["Deploy streaming LLM interfaces, edge functions, and AI SDK prototypes in seconds with zero server administration.","免維護伺服器，幾秒內即可上線串流 LLM 介面、Edge Functions 與 AI SDK 原型。"],["Connect LLM API endpoints to Slack, Gmail, Notion, and CRMs visually without maintaining custom webhook glue code.","以視覺化方式串接 LLM API 與 Slack、Gmail、Notion 及 CRM，免去手寫 Webhook 維運。"],["Combine predictable monthly IDE seating with bring-your-own-key API flexibility for multi-file codebase edits.","結合固定月費 IDE 與自備 API 金鑰彈性，高效完成跨檔案程式碼修改。"],["Client-side estimator for educational planning. Verify live API billing rates on your provider's pricing page.","純瀏覽器試算工具，僅供規劃參考。最新 API 計費標準請以各供應商官方定價頁面為準。"],["Tools builders commonly pair with pay-as-you-go LLM APIs to monitor spend, route models, and ship faster.","開發者搭配 LLM API 常用的控管預算、多模型路由與快速部署工具。"],["Adjust your subscription spend, model rates, daily prompts, and prompt cache hit ratio.","自由調整月費訂閱金額、模型費率、每日提示次數與快取命中率。"],["When is paying for an LLM API cheaper than a $20/month AI subscription?","什麼情況下使用 LLM API 會比每月 $20 的 AI 訂閱更省錢？"],["Browse all free, browser-only 2026 cost, tax, and travel calculators.","瀏覽所有免費、純瀏覽器運算的 2026 成本、節稅與旅遊計算機。"],["Estimate W-2 \u0026 1099 401(k), IRA, and HSA tax savings before Dec 31.","在 12 月 31 日前試算 W-2 與 1099 的 401(k)、IRA 與 HSA 節稅額。"],["See how switching API tiers changes your monthly bill against your","比較切換不同 API 模型等級後，與你目前的"],["$200/mo heavy tier · Claude Sonnet · 8k in / 1.2k out · 75% cache","$200/月高階方案 · Claude Sonnet · 8k 輸入 / 1.2k 輸出 · 75% 快取"],["Are the token pricing rates in this calculator fixed or editable?","計算機內的 Token 費率是固定的還是可以自行修改？"],["Compare 3–14 day East Asia travel budgets in USD, JPY, and KRW.","以美元、日圓與韓元比較 3–14 天日韓自由行預算。"],["$20/mo plan · Claude Sonnet · 3.5k in / 900 out · 50% cache","$20/月方案 · Claude Sonnet · 3.5k 輸入 / 900 輸出 · 50% 快取"],["How does prompt caching lower monthly LLM API costs?","Prompt 快取如何降低每月的 LLM API 費用？"],["Clipboard unavailable — copy URL from address bar","無法使用剪貼簿 — 請直接從網址列複製連結"],["2026 AI Subscription vs LLM API Cost Calculator","2026 AI 訂閱 vs. LLM API 成本比較計算機"],["$20/mo plan · GPT-4o · 800 in / 500 out tokens","$20/月方案 · GPT-4o · 800 輸入 / 500 輸出 Token"],["Power Builder / Agent User (300 prompts/day)","重度開發／Agent 用戶（每日 300 次提示）"],["2026 US Year-End Tax Savings Calculator →","2026 美國年底節稅試算機 →"],["Copied 3-line summary + URL to clipboard!","已複製 3 行摘要與網址到剪貼簿！"],["API and Flat Subscription Cost the Same","API 與固定月費成本相同"],["3. Daily Prompt Volume \u0026 Token Length","3. 每日提示量與 Token 長度"],["Tokyo vs Osaka vs Seoul Trip Budget →","東京 vs. 大阪 vs. 首爾旅遊預算 →"],["Repeated context / multi-turn chats","重複上下文／多輪對話比例"],["Same Usage Across All 4 Model Tiers","相同用量對比 4 種模型等級"],["100% Browser-Side · Editable Rates","100% 瀏覽器運算 · 費率皆可編輯"],["2. LLM Model \u0026 Editable API Rates","2. LLM 模型與可編輯 API 費率"],["Winner: Flat Monthly Subscription","勝出：固定月費訂閱更省"],["Total Estimated Monthly API Spend","每月預估 API 總支出"],["Daily Developer (80 prompts/day)","日常開發者（每日 80 次提示）"],["Workdays (~22) or everyday (30)","工作日（約 22 天）或每天（30 天）"],["Monthly Token \u0026 Spend Breakdown","每月 Token 用量與費用拆解"],["Reset to Daily Developer preset","已重設為「日常開發者」預設範本"],["Casual Writer (15 prompts/day)","輕度寫作（每日 15 次提示）"],["Short reply ~300 · Code ~1,000","簡短回覆 ~300 · 程式碼 ~1,000"],["Visual Monthly Cost Comparison","每月成本視覺比較"],["API Cost (With Prompt Caching)","API 成本（啟用快取）"],["Recommended AI \u0026 Builder Stack","推薦 AI 與開發者工具"],["Winner: Pay-As-You-Go LLM API","勝出：LLM API 按量計費更省"],["1. Flat Monthly Subscription","1. 固定月費訂閱"],["More Free Tools on CalcBench","CalcBench 更多免費工具"],["Output Rate ($ / 1M tokens)","輸出單價（$ / 百萬 Token）"],["Avg. Output Tokens / Prompt","平均輸出 Token / 次"],["Input Rate ($ / 1M tokens)","輸入單價（$ / 百萬 Token）"],["Avg. Input Tokens / Prompt","平均輸入 Token / 次"],["4. Prompt Caching Discount","4. Prompt 快取折扣"],["API Cost (Without Caching)","API 成本（未啟用快取）"],["Frequently Asked Questions","常見問題"],["Configure Usage \u0026 Pricing","設定使用量與費率"],["Monthly Subscription Cost","每月訂閱費用"],["~750 words ≈ 1,000 tokens","約 750 英文詞（約 600–900 中文字）≈ 1,000 Token"],["Best Value Recommendation","最划算方案建議"],["FTC Affiliate Disclosure:","聯盟行銷揭露聲明（FTC）："],["Cache Read Discount (%)","快取讀取折扣（%）"],["Effective Cost / Prompt","每次提示有效成本"],["Cached Input Share (%)","快取命中輸入比例（%）"],["Prompt Caching Savings","Prompt 快取省下金額"],["Open Anthropic Console","開啟 Anthropic Console"],["Active Days per Month","每月使用天數"],["Monthly Output Volume","每月輸出總量"],["Input / Output ($/1M)","輸入 / 輸出 ($/1M)"],["Break-Even Threshold","損益平衡門檻"],["Copy Result to Share","複製結果分享"],["Monthly Input Volume","每月輸入總量"],["Cloud Infrastructure","雲端基礎設施"],["Uncached Input Cost","未快取輸入費用"],["Unified API Gateway","統一 API 閘道"],["Workflow Automation","工作流自動化"],["Japan \u0026 Korea Trip","日韓旅遊預算"],["Explore OpenRouter","探索 OpenRouter"],["AI Cost Calculator","AI 成本計算機"],["$200/mo Max / Pro","$200/月 Max / Pro"],["Mini / Flash Tier","Mini / Flash 輕量級"],["Pay-As-You-Go API","API 按量計費"],["Flat Subscription","固定月費訂閱"],["Cached Input Cost","已快取輸入費用"],["Output Token Cost","輸出 Token 費用"],["View DigitalOcean","查看 DigitalOcean"],["$40/mo (2 Plans)","$40/月（2 個方案）"],["Exact Break-Even","剛好達損益平衡"],["Deploy on Vercel","使用 Vercel 部署"],["$20/mo Standard","$20/月 標準版"],["Prompts per Day","每日提示次數"],["Build with Make","用 Make 建立自動化"],["CalcBench Hub →","CalcBench 首頁 →"],["Reset Defaults","重設預設值"],["Direct LLM API","官方直連 API"],["AI Code Editor","AI 程式碼編輯器"],["AI App Hosting","AI 應用部署平台"],["$100/mo Heavy","$100/月 進階版"],["Zero API rate","API 費率為零"],["subscription.","訂閱方案相比的每月帳單差異。"],["CalcBench Hub","CalcBench 首頁"],["2026 Edition","2026 版本"],["US Tax 2026","美國節稅 2026"],["Model Tier","模型等級"],["Break-Even","損益平衡"],["Try Cursor","試用 Cursor"],["Unlimited","無上限"],["API / Mo","API 月費"],["AI Cost","AI 成本"],["Winner","勝出方案"],["/ mo","/ 月"],["Hub","首頁"],["Tie","平手"]],"patterns":[["^\\$([0-9.]+) in / \\$([0-9.]+) out$","輸入 $$1 / 輸出 $$2"],["^([0-9,]+) prompts/mo$","每月 $1 次提示"],["^Eff\\. Input: \\$([0-9.]+) / 1M$","有效輸入單價：$$1 / 百萬"],["^Pay-As-You-Go API Wins — Save (\\$[0-9,.]+)/mo$","API 按量計費勝出 — 每月省 $1"],["^Flat Subscription Wins — Save (\\$[0-9,.]+)/mo$","月費訂閱勝出 — 每月省 $1"],["^That saves (\\$[0-9,.]+)/year \\(([0-9]+)% cheaper than a (\\$[0-9,.]+)/mo subscription\\)\\.$","一年可省 $1（比 $3/月訂閱便宜 $2%）。"],["^That saves (\\$[0-9,.]+)/year \\(([0-9]+)% cheaper than pay-as-you-go API at your current volume\\)\\.$","一年可省 $1（以目前用量計算比 API 按量計費便宜 $2%）。"],["^Both options land at (\\$[0-9,.]+)/mo \\((\\$[0-9,.]+)/year\\)\\.$","兩種方案皆為每月 $1（每年 $2）。"],["^(\\$[0-9,.]+)/mo$","$1/月"],["^(\\$[0-9,.]+) / year$","$1 / 年"],["^([0-9,]+) / day$","$1 次 / 天"],["^([0-9,]+) prompts / mo$","每月 $1 次"],["^Plan: ([^ ]+) / prompt$","訂閱方案：$1 / 次"],["^API saves (\\$[0-9,.]+)$","API 省 $1"],["^Plan saves (\\$[0-9,.]+)$","訂閱省 $1"],["^([0-9,]+)/day$","$1次/天"],["^(-?\\$[0-9,.]+) / mo$","$1 / 月"],["AI Cost Breakdown \\(([0-9,]+) prompts/day, ([^)]+)\\): API (\\$[0-9,.]+)/mo vs (\\$[0-9,.]+)/mo Plan -\u003e","AI 成本試算（每日 $1 次、$2）：API $3/月 vs. 月費 $4/月 →"],["Pay-As-You-Go API saves (\\$[0-9,.]+)/mo \\((\\$[0-9,.]+)/yr\\)","API 按量計費每月省 $1（每年省 $2）"],["Flat Subscription saves (\\$[0-9,.]+)/mo \\((\\$[0-9,.]+)/yr\\)","固定月費訂閱每月省 $1（每年省 $2）"],["Exact break-even at (\\$[0-9,.]+)/mo","每月 $1 剛好損益平衡"],["Break-even: ([0-9,]+) prompts/day","損益平衡：每日 $1 次提示"],["Break-even: Unlimited","損益平衡：無上限"],["input \\+ ([0-9.]+[MK]?) output tokens/mo \\(([0-9]+)% cached\\)\\.","輸入 + $1 輸出 Token/月（快取 $2%）。"],["Run your own numbers:","試算你的實際用量："]]};
+  window.__CALCBENCH_I18N__ = CFG;
+  var compiledPatterns = (CFG.patterns || []).map(function(p){ return [new RegExp(p[0], p[2] || 'g'), p[1]]; });
+  function translateString(str) {
+    if (typeof str !== 'string' || !str.trim()) return str;
+    var lead = (str.match(/^\s*/) || [''])[0];
+    var trail = (str.match(/\s*$/) || [''])[0];
+    var collapsed = str.trim().replace(/\s+/g, ' ');
+    for (var i = 0; i < CFG.phrases.length; i++) {
+      if (collapsed === CFG.phrases[i][0]) return lead + CFG.phrases[i][1] + trail;
+    }
+    var out = str;
+    for (var j = 0; j < CFG.phrases.length; j++) {
+      if (out.indexOf(CFG.phrases[j][0]) !== -1) {
+        out = out.split(CFG.phrases[j][0]).join(CFG.phrases[j][1]);
+      }
+    }
+    for (var k = 0; k < compiledPatterns.length; k++) {
+      out = out.replace(compiledPatterns[k][0], compiledPatterns[k][1]);
+    }
+    return out;
+  }
+  function localizeUrlText(str) {
+    if (typeof str !== 'string') return str;
+    var out = str;
+    for (var i = 0; i < CFG.siteSlugs.length; i++) {
+      var base = CFG.baseOrigin + '/' + CFG.siteSlugs[i] + '/';
+      var localized = base + CFG.pathPrefix;
+      if (out.indexOf(base) !== -1 && out.indexOf(localized) === -1) {
+        out = out.split(base).join(localized);
+      }
+    }
+    return out;
+  }
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    var origWrite = navigator.clipboard.writeText.bind(navigator.clipboard);
+    navigator.clipboard.writeText = function(text) {
+      var localized = localizeUrlText(translateString(String(text || '')));
+      return origWrite(localized);
+    };
+  }
+  var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, CODE: 1, PRE: 1 };
+  var translating = false;
+  function walkNode(root) {
+    if (!root) return;
+    if (root.nodeType === 3) {
+      var parent = root.parentElement;
+      if (!parent || SKIP_TAGS[parent.tagName] || parent.closest('.cb-lang-bar, .cb-legal-top, .cb-legal-footer')) return;
+      var next = translateString(root.nodeValue);
+      if (next !== root.nodeValue) root.nodeValue = next;
+      return;
+    }
+    if (root.nodeType !== 1) return;
+    if (SKIP_TAGS[root.tagName] || (root.classList && (root.classList.contains('cb-lang-bar') || root.classList.contains('cb-legal-top') || root.classList.contains('cb-legal-footer')))) return;
+    if (root.tagName === 'A' && root.hasAttribute('href')) {
+      var href = root.getAttribute('href');
+      var nextHref = localizeUrlText(href);
+      if (nextHref !== href) root.setAttribute('href', nextHref);
+    }
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var n;
+    while ((n = walker.nextNode())) {
+      var p = n.parentElement;
+      if (!p || SKIP_TAGS[p.tagName] || p.closest('.cb-lang-bar, .cb-legal-top, .cb-legal-footer')) continue;
+      var v = translateString(n.nodeValue);
+      if (v !== n.nodeValue) n.nodeValue = v;
+    }
+  }
+  function runPass(target) {
+    if (translating) return;
+    translating = true;
+    try { walkNode(target || document.body); } finally { translating = false; }
+  }
+  runPass(document.body);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function(){ runPass(document.body); });
+  }
+  if (typeof MutationObserver === 'function' && document.body) {
+    var obs = new MutationObserver(function(muts) {
+      if (translating) return;
+      translating = true;
+      try {
+        for (var i = 0; i < muts.length; i++) {
+          var m = muts[i];
+          if (m.type === 'characterData') {
+            walkNode(m.target);
+          } else if (m.addedNodes && m.addedNodes.length) {
+            for (var j = 0; j < m.addedNodes.length; j++) walkNode(m.addedNodes[j]);
+          }
+        }
+      } finally {
+        translating = false;
+      }
+    });
+    obs.observe(document.body, { subtree: true, childList: true, characterData: true });
+  }
+})();
+</script>
+<!-- I18N_RUNTIME_END -->
+</body>
+</html>
